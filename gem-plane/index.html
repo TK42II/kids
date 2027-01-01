@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Gem Plane</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- The 3D game is drawn here. Everything below sits on top of it. -->
+    <canvas id="game-canvas" aria-label="The Gem Plane game"></canvas>
+
+    <main>
+      <!-- Title -->
+      <section id="title" class="screen" aria-labelledby="title-heading">
+        <h1 id="title-heading"><span>The</span> Gem Plane</h1>
+        <p class="tagline">Throw bombs. Find gems. Build a mech. Flatten everything.</p>
+        <div class="button-stack">
+          <button type="button" id="continue-button" class="main-button">Continue</button>
+          <button type="button" id="characters-button">Choose a character</button>
+          <button type="button" id="new-game-button">Play</button>
+          <button type="button" id="leaderboard-button">Leaderboard</button>
+        </div>
+      </section>
+
+      <!-- Saved characters -->
+      <section id="characters" class="screen is-dim" aria-labelledby="characters-heading" hidden>
+        <h2 id="characters-heading">Who is playing?</h2>
+        <ul id="character-cards"></ul>
+        <button type="button" id="characters-back">Back</button>
+      </section>
+
+      <!-- Leaderboard -->
+      <section id="leaderboard" class="screen is-dim" aria-labelledby="leaderboard-heading" hidden>
+        <h2 id="leaderboard-heading">Fastest times</h2>
+        <table class="leaderboard-table">
+          <thead><tr><th scope="col">Place</th><th scope="col">Player</th><th scope="col">Time</th></tr></thead>
+          <tbody id="leaderboard-rows"></tbody>
+        </table>
+        <button type="button" id="leaderboard-back">Back</button>
+      </section>
+
+      <!-- Character creator -->
+      <section id="creator" aria-labelledby="creator-heading" hidden>
+        <h2 id="creator-heading">Make your character</h2>
+        <nav id="creator-tabs" aria-label="What to change"></nav>
+        <div id="creator-choices"></div>
+        <footer>
+          <button type="button" id="creator-cancel">Back</button>
+          <button type="button" id="creator-surprise">Surprise me!</button>
+          <button type="button" id="creator-done" class="main-button">I'm ready!</button>
+        </footer>
+      </section>
+
+      <!-- Information shown while exploring -->
+      <section id="hud" aria-label="Game information" hidden>
+        <div class="card" id="money-card">
+          <strong id="money">$0</strong>
+          <p id="timer" role="timer" aria-label="Quest time" aria-live="off"></p>
+          <ul>
+            <li><canvas id="small-picture" aria-hidden="true"></canvas> <span id="small-count">0</span> small</li>
+            <li><canvas id="medium-picture" aria-hidden="true"></canvas> <span id="medium-count">0</span> medium</li>
+          </ul>
+        </div>
+
+        <div class="card" id="objective">
+          <p id="objective-text" aria-live="polite"></p>
+          <p id="objective-direction">
+            <span id="objective-arrow" aria-hidden="true">&#9650;</span>
+            <span id="objective-distance"></span>
+          </p>
+        </div>
+
+        <div class="card" id="rare-card">
+          <h2>Rare gems</h2>
+          <ul id="gem-slots"></ul>
+        </div>
+
+        <div id="crosshair" aria-hidden="true"></div>
+        <div id="popups" aria-live="polite"></div>
+        <p id="prompt" hidden></p>
+
+        <div class="card meter" id="warmth" hidden>
+          <h2>Warm-o-meter</h2>
+          <p id="warmth-label" aria-live="polite"></p>
+          <div class="meter-track"><div id="warmth-fill" class="meter-fill"></div></div>
+        </div>
+
+        <div class="card meter" id="destruction" hidden>
+          <h2>Destruction</h2>
+          <p id="destruction-label"></p>
+          <div class="meter-track"><div id="destruction-fill" class="meter-fill"></div></div>
+        </div>
+
+        <div class="card" id="rocket" hidden>
+          <h2>Shoulder rocket</h2>
+          <p id="rocket-label"></p>
+          <div class="meter-track"><div id="rocket-fill" class="meter-fill"></div></div>
+        </div>
+
+        <ul id="controls-list" aria-label="Controls"></ul>
+
+        <div id="banner" role="status" hidden>
+          <strong id="banner-title"></strong>
+          <span id="banner-text"></span>
+        </div>
+      </section>
+
+      <!-- The boss talking -->
+      <section id="dialogue" aria-label="Your boss" hidden>
+        <canvas id="dialogue-portrait" width="16" height="16" aria-hidden="true"></canvas>
+        <div>
+          <h2>The Boss</h2>
+          <p id="dialogue-text" aria-live="polite"></p>
+        </div>
+        <p class="hint">Click or press <kbd>E</kbd></p>
+      </section>
+
+      <!-- Map -->
+      <section id="map" aria-label="Map" hidden>
+        <p class="card" id="map-goal"></p>
+        <div id="map-labels"></div>
+        <button type="button" id="map-land" class="main-button" hidden></button>
+        <p class="card" id="map-help"><kbd>W A S D</kbd> or arrow keys <span id="map-vehicle">to fly</span>, <kbd>E</kbd> to land</p>
+      </section>
+
+      <!-- Factory -->
+      <section id="factory" aria-label="Factory" hidden>
+        <p class="card" id="factory-message" aria-live="polite"></p>
+        <div id="factory-gems"></div>
+      </section>
+
+      <!-- Pause menu -->
+      <section id="pause-menu" class="screen is-dim" aria-labelledby="pause-heading" hidden>
+        <h2 id="pause-heading">Paused</h2>
+        <div class="button-stack">
+          <button type="button" id="resume-button" class="main-button">Keep playing</button>
+          <button type="button" id="save-button" hidden>Save this character</button>
+          <button type="button" id="clothes-button">Change my character</button>
+          <button type="button" id="mute-button" aria-pressed="false">Sound is on (M)</button>
+          <button type="button" id="stuck-button">I'm stuck! Take me to the start</button>
+          <button type="button" id="start-over-button">Start over</button>
+          <button type="button" id="title-button">Back to the title</button>
+        </div>
+      </section>
+
+      <!-- The end -->
+      <section id="victory" class="screen" aria-labelledby="victory-heading" hidden>
+        <h2 id="victory-heading">You did it, champion!</h2>
+        <p id="victory-place"></p>
+        <div id="victory-details">
+          <dl>
+            <div><dt>Your time</dt><dd id="victory-time"></dd></div>
+            <div><dt>Money</dt><dd id="victory-money"></dd></div>
+            <div><dt>Gems found</dt><dd id="victory-gems"></dd></div>
+          </dl>
+          <table class="leaderboard-table">
+            <caption>Fastest times</caption>
+            <thead><tr><th scope="col">Place</th><th scope="col">Player</th><th scope="col">Time</th></tr></thead>
+            <tbody id="victory-rows"></tbody>
+          </table>
+        </div>
+        <button type="button" id="victory-next" class="main-button">What happens next?</button>
+      </section>
+
+      <!-- After the boss has rebuilt everything -->
+      <section id="play-again" class="screen" aria-labelledby="play-again-heading" hidden>
+        <h2 id="play-again-heading">A brand new map!</h2>
+        <p>The gems are hidden in new places. Can you beat your time?</p>
+        <div class="button-stack">
+          <button type="button" id="play-again-yes" class="main-button">Play again</button>
+          <button type="button" id="play-again-no">Go to the menu</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Three initials, like on an arcade machine -->
+    <dialog id="initials-dialog" aria-labelledby="initials-heading">
+      <h2 id="initials-heading"></h2>
+      <p id="initials-text"></p>
+      <div id="initials-columns"></div>
+      <p class="hint">Type letters, or use the arrow keys. <kbd>Enter</kbd> when you are done.</p>
+      <div class="button-row">
+        <button type="button" id="initials-confirm" class="main-button"></button>
+        <button type="button" id="initials-skip"></button>
+      </div>
+    </dialog>
+
+    <!-- "Are you sure?" -->
+    <dialog id="question-dialog" aria-labelledby="question-heading">
+      <h2 id="question-heading"></h2>
+      <p id="question-text"></p>
+      <div class="button-row">
+        <button type="button" id="question-no" class="main-button"></button>
+        <button type="button" id="question-yes"></button>
+      </div>
+    </dialog>
+
+    <div id="fade" aria-hidden="true"></div>
+
+    <!-- three.js draws the 3D. The game's own files follow. The order matters:
+         each file uses things made by the files above it. -->
+    <script src="libraries/three.min.js"></script>
+    <script src="scripts/config.js"></script>
+    <script src="scripts/helpers.js"></script>
+    <script src="scripts/input.js"></script>
+    <script src="scripts/sound.js"></script>
+    <script src="scripts/music.js"></script>
+
+    <script src="scripts/block-types.js"></script>
+    <script src="scripts/voxel-world.js"></script>
+    <script src="scripts/world-mesh.js"></script>
+    <script src="scripts/structures.js"></script>
+    <script src="scripts/world-builder.js"></script>
+
+    <script src="scripts/glow-points.js"></script>
+    <script src="scripts/clothing-patterns.js"></script>
+    <script src="scripts/box-maker.js"></script>
+    <script src="scripts/character-options.js"></script>
+    <script src="scripts/magic-shirt.js"></script>
+    <script src="scripts/character-model.js"></script>
+    <script src="scripts/vehicle-models.js"></script>
+    <script src="scripts/gem-models.js"></script>
+    <script src="scripts/scenery.js"></script>
+
+    <script src="scripts/browser-storage.js"></script>
+    <script src="scripts/save-game.js"></script>
+    <script src="scripts/leaderboard.js"></script>
+    <script src="scripts/story.js"></script>
+    <script src="scripts/effects.js"></script>
+    <script src="scripts/demolition.js"></script>
+    <script src="scripts/bombs.js"></script>
+    <script src="scripts/finds.js"></script>
+    <script src="scripts/movement.js"></script>
+    <script src="scripts/camera-rig.js"></script>
+    <script src="scripts/player.js"></script>
+    <script src="scripts/shoulder-rocket.js"></script>
+    <script src="scripts/mech.js"></script>
+    <script src="scripts/jet.js"></script>
+
+    <script src="scripts/dialogue.js"></script>
+    <script src="scripts/hud.js"></script>
+    <script src="scripts/initials-picker.js"></script>
+    <script src="scripts/character-list.js"></script>
+    <script src="scripts/colour-picker.js"></script>
+    <script src="scripts/creator-screen.js"></script>
+    <script src="scripts/world-screen.js"></script>
+    <script src="scripts/map-screen.js"></script>
+    <script src="scripts/factory-screen.js"></script>
+    <script src="scripts/ending-screen.js"></script>
+    <script src="scripts/main.js"></script>
+  </body>
+</html>

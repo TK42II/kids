@@ -1,0 +1,932 @@
+/*
+ * styles.css: how the menus and on-screen information look.
+ * Yellow means "you can press this" or "this is chosen".
+ */
+
+:root {
+  --yellow: #ffc629;
+  --yellow-dark: #c98d00;
+  --ink: #1d2333;
+  --panel: rgba(24, 30, 46, 0.86);
+  --panel-solid: #1f273b;
+  --button: #3b4763;
+  --button-dark: #252e45;
+  --text: #ffffff;
+  --soft-text: #cbd5ea;
+  --blocky-font: "Arial Rounded MT Bold", "Trebuchet MS", "Verdana", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Hidden things stay hidden, whatever other rules say about their layout. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--blocky-font);
+  font-size: 16px;
+  line-height: 1.35;
+  user-select: none;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+h1, h2, p, ul, dl, dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+/* ----- Buttons: chunky blocks that press down ----- */
+
+button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--button);
+  box-shadow: 0 4px 0 var(--button-dark);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.15);
+}
+
+button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--button-dark);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.main-button {
+  background: var(--yellow);
+  box-shadow: 0 4px 0 var(--yellow-dark);
+  color: var(--ink);
+}
+
+.main-button:active {
+  box-shadow: 0 1px 0 var(--yellow-dark);
+}
+
+.button-stack {
+  display: grid;
+  gap: 14px;
+  width: min(340px, 80vw);
+}
+
+.button-stack button {
+  padding: 12px 20px;
+  font-size: 1.15rem;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #ffffff;
+  box-shadow: 0 2px 0 #9aa6bf;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85em;
+}
+
+/* ----- Full-screen menus ----- */
+
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 22px;
+  padding: 20px;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.screen.is-dim {
+  background: rgba(16, 20, 32, 0.68);
+}
+
+.screen h2 {
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* The title is thickened with stacked shadows, so it looks carved from blocks. */
+h1 {
+  color: #ffffff;
+  font-size: clamp(3.2rem, 12vw, 8.5rem);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-shadow:
+    0 0.02em 0 #a6ecf7, 0 0.04em 0 #7adcf0, 0 0.06em 0 #4ec6e4,
+    0 0.08em 0 #2ba7cc, 0 0.1em 0 #1a83a8, 0 0.17em 0.08em rgba(8, 22, 46, 0.55);
+}
+
+h1 span {
+  display: block;
+  color: var(--yellow);
+  font-size: 0.45em;
+  text-shadow: 0 0.04em 0 #d99a00, 0 0.08em 0 #a87400, 0 0.16em 0.1em rgba(8, 22, 46, 0.5);
+}
+
+#play-again p,
+#victory-place {
+  text-shadow: 0 2px 6px rgba(8, 22, 46, 0.9), 0 0 2px rgba(8, 22, 46, 0.9);
+}
+
+#play-again p {
+  font-size: 1.3rem;
+}
+
+.tagline {
+  font-size: clamp(1rem, 2.4vw, 1.35rem);
+  text-shadow: 0 2px 6px rgba(8, 22, 46, 0.9), 0 0 2px rgba(8, 22, 46, 0.9);
+}
+
+/* ----- Saved characters ----- */
+
+#character-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  justify-content: center;
+  max-width: 1000px;
+  max-height: 60vh;
+  padding: 8px;
+  overflow-y: auto;
+}
+
+#character-cards li {
+  display: grid;
+  gap: 10px;
+}
+
+.character-card {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  width: 190px;
+  padding: 12px;
+}
+
+.character-card canvas {
+  width: 150px;
+  height: 150px;
+  margin-bottom: 6px;
+  border-radius: 4px;
+}
+
+.character-card strong {
+  font-size: 1.9rem;
+  letter-spacing: 0.12em;
+}
+
+.character-card span {
+  color: var(--soft-text);
+  font-size: 0.9rem;
+}
+
+/* ----- Three initials ----- */
+
+#initials-dialog {
+  text-align: center;
+}
+
+#initials-columns {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin: 4px 0 18px;
+}
+
+#initials-columns > div {
+  display: grid;
+  gap: 10px;
+}
+
+#initials-columns .initial {
+  width: 88px;
+  height: 100px;
+  padding: 0;
+  font-size: 4rem;
+  line-height: 1;
+}
+
+.hint {
+  color: var(--soft-text);
+  font-size: 0.85rem;
+}
+
+/* ----- Leaderboard ----- */
+
+.leaderboard-table {
+  border-collapse: collapse;
+  border-radius: 6px;
+  background: var(--panel-solid);
+  font-size: 1.15rem;
+}
+
+.leaderboard-table caption {
+  margin-bottom: 8px;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 5px 20px;
+}
+
+.leaderboard-table th {
+  padding-top: 11px;
+  color: var(--soft-text);
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+
+.leaderboard-table tr:last-child td {
+  padding-bottom: 11px;
+}
+
+.leaderboard-table td:last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The player's own time. */
+.leaderboard-table .is-chosen {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+/* ----- Character creator ----- */
+
+#creator {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(470px, 52vw);
+  padding: 18px;
+  border-radius: 8px;
+  background: var(--panel-solid);
+}
+
+#creator h2 {
+  font-size: 1.5rem;
+}
+
+#creator-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#creator-tabs button {
+  flex: 1;
+  padding: 9px 6px;
+}
+
+#creator-choices {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 8px 4px 4px;
+}
+
+#creator footer {
+  display: flex;
+  gap: 12px;
+}
+
+#creator footer button {
+  flex: 1;
+  padding: 13px;
+  font-size: 1.08rem;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 9px;
+  padding: 0;
+  color: var(--soft-text);
+}
+
+.option-row,
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+button[aria-pressed="true"]:not(.swatch):not(#mute-button) {
+  background: var(--yellow);
+  box-shadow: 0 4px 0 var(--yellow-dark);
+  color: var(--ink);
+}
+
+.swatch {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), inset 0 -5px 0 rgba(0, 0, 0, 0.18);
+}
+
+.swatch[aria-pressed="true"] {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.shade-row {
+  margin-top: 11px;
+}
+
+.shade-row .swatch {
+  width: 38px;
+}
+
+.any-colour {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 11px;
+  color: var(--soft-text);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.any-colour input {
+  width: 46px;
+  height: 30px;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.pattern-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 11px 9px;
+}
+
+.pattern-row button {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 7px 3px;
+  font-size: 0.8rem;
+}
+
+.pattern-row canvas {
+  width: 48px;
+  height: 48px;
+  border-radius: 3px;
+  image-rendering: pixelated;
+}
+
+/* ----- Information shown while playing ----- */
+
+.card {
+  padding: 11px 15px;
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+/* Clicks pass straight through to the game. */
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.card h2 {
+  color: var(--soft-text);
+  font-size: 0.8rem;
+}
+
+#hud canvas {
+  width: 26px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+
+#money-card {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+}
+
+#money {
+  font-size: 1.75rem;
+}
+
+#timer {
+  color: var(--soft-text);
+  font-variant-numeric: tabular-nums;
+}
+
+#money-card ul {
+  display: flex;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+#money-card li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#objective {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  max-width: 38vw;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+#objective-text {
+  font-size: 1.12rem;
+}
+
+#objective-direction {
+  color: var(--yellow);
+}
+
+#objective-arrow {
+  display: inline-block;
+  margin-right: 5px;
+}
+
+#rare-card {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+#gem-slots {
+  display: flex;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+#gem-slots canvas {
+  display: block;
+  width: 36px;
+  height: 27px;
+}
+
+#crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  background:
+    linear-gradient(#ffffff, #ffffff) center / 4px 100% no-repeat,
+    linear-gradient(#ffffff, #ffffff) center / 100% 4px no-repeat;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+  transform: translate(-50%, -50%);
+}
+
+#prompt {
+  position: absolute;
+  bottom: 122px;
+  left: 50%;
+  padding: 11px 20px;
+  border-radius: 6px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 1.2rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+#prompt span + span {
+  margin-left: 20px;
+}
+
+/* A hint that stays on screen for a long time is smaller and greyer. */
+#prompt.is-quiet {
+  padding: 7px 14px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.meter {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  width: min(380px, 40vw);
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.meter p {
+  margin: 2px 0 7px;
+  font-size: 1.15rem;
+}
+
+.meter-track {
+  height: 16px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #10141f;
+}
+
+.meter-fill {
+  width: 0;
+  height: 100%;
+  transition: width 0.35s ease-out;
+}
+
+#destruction-fill {
+  background: #ff6b3d;
+}
+
+/* The big rocket's recharge meter. It turns yellow when it can be fired. */
+#rocket {
+  position: absolute;
+  right: 16px;
+  bottom: 20px;
+  width: min(240px, 27vw);
+  text-align: center;
+}
+
+#rocket p {
+  margin: 2px 0 7px;
+}
+
+#rocket-fill {
+  background: #8b97ab;
+  transition: none;
+}
+
+#rocket.is-ready #rocket-fill {
+  background: var(--yellow);
+}
+
+#rocket.is-ready p {
+  color: var(--yellow);
+}
+
+#controls-list {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  display: grid;
+  gap: 6px;
+  padding: 11px 14px;
+  border-radius: 6px;
+  background: rgba(24, 30, 46, 0.62);
+  font-size: 0.86rem;
+}
+
+#popups {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  width: 0;
+}
+
+.popup {
+  grid-area: 1 / 1;
+  font-size: 2rem;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 var(--ink), 0 0 7px var(--ink), 0 0 3px var(--ink);
+  animation: float-up 1.6s ease-out forwards;
+}
+
+@keyframes float-up {
+  from { transform: translateY(0) scale(0.6); }
+  18% { transform: translateY(-18px) scale(1.15); }
+  70% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-120px) scale(1); }
+}
+
+#banner {
+  position: absolute;
+  top: 19%;
+  left: 50%;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 90vw;
+  text-align: center;
+  text-shadow: 0 3px 0 var(--ink), 0 0 12px var(--ink), 0 0 4px var(--ink);
+  transform: translateX(-50%);
+  animation: pop-in 0.35s ease-out;
+}
+
+#banner-title {
+  font-size: clamp(1.9rem, 5vw, 3.4rem);
+}
+
+#banner-text {
+  font-size: 1.3rem;
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateX(-50%) scale(0.6); }
+  70% { transform: translateX(-50%) scale(1.06); }
+  to { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+
+/* ----- The boss's speech box ----- */
+
+#dialogue {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  width: min(760px, 94vw);
+  min-height: 146px;
+  padding: 18px 22px 34px 18px;
+  border-radius: 8px;
+  background: var(--panel-solid);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+#dialogue-portrait {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 6px;
+  background: #57b6e6;
+  image-rendering: pixelated;
+}
+
+#dialogue h2 {
+  margin-bottom: 4px;
+  color: var(--soft-text);
+  font-size: 1rem;
+}
+
+#dialogue-text {
+  font-size: 1.3rem;
+}
+
+#dialogue .hint {
+  position: absolute;
+  right: 18px;
+  bottom: 10px;
+  color: var(--soft-text);
+  font-size: 0.85rem;
+}
+
+/* ----- Map ----- */
+
+#map {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#map-goal {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  font-size: 1.15rem;
+  transform: translateX(-50%);
+}
+
+.map-label {
+  position: absolute;
+  display: grid;
+  padding: 5px 13px;
+  border-radius: 6px;
+  background: var(--panel);
+  text-align: center;
+  white-space: nowrap;
+  transform: translate(-50%, -55%);
+}
+
+.map-label span {
+  color: var(--soft-text);
+  font-size: 0.85rem;
+}
+
+.map-label.is-near {
+  outline: 3px solid var(--yellow);
+}
+
+#map-land {
+  position: absolute;
+  bottom: 76px;
+  left: 50%;
+  padding: 14px 24px;
+  font-size: 1.2rem;
+  pointer-events: auto;
+  transform: translateX(-50%);
+}
+
+#map-help {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  font-size: 0.9rem;
+  transform: translateX(-50%);
+}
+
+/* ----- Factory ----- */
+
+#factory {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#factory-message {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  width: max-content;
+  max-width: 92vw;
+  font-size: 1.35rem;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+#factory-gems {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  display: flex;
+  gap: 14px;
+  transform: translateX(-50%);
+}
+
+#factory-gems button {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  min-width: 118px;
+  padding: 13px;
+  pointer-events: auto;
+}
+
+#factory-gems canvas {
+  width: 60px;
+  height: 45px;
+  image-rendering: pixelated;
+}
+
+/* ----- The end ----- */
+
+#victory {
+  background: radial-gradient(rgba(16, 20, 32, 0.72), rgba(16, 20, 32, 0.3));
+}
+
+#victory h2 {
+  color: var(--yellow);
+}
+
+#victory-place {
+  font-size: 1.35rem;
+}
+
+#victory-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+#victory dl {
+  display: grid;
+  gap: 12px;
+}
+
+#victory-time {
+  color: var(--yellow);
+}
+
+#victory dl div {
+  padding: 13px 22px;
+  border-radius: 6px;
+  background: var(--panel-solid);
+}
+
+#victory dt {
+  color: var(--soft-text);
+  font-size: 0.9rem;
+}
+
+#victory dd {
+  font-size: 1.7rem;
+}
+
+/* ----- Question boxes and the fade between screens ----- */
+
+dialog {
+  max-width: 440px;
+  padding: 26px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--panel-solid);
+  color: var(--text);
+}
+
+dialog p {
+  margin: 8px 0 20px;
+}
+
+dialog::backdrop {
+  background: rgba(10, 13, 22, 0.7);
+}
+
+#fade {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s;
+}
+
+#fade.is-dark {
+  opacity: 1;
+}
+
+/* Smaller windows: drop the controls list before anything overlaps. */
+@media (max-width: 900px), (max-height: 560px) {
+  body {
+    font-size: 14px;
+  }
+
+  #controls-list {
+    display: none;
+  }
+}
+
+/* For players who find movement uncomfortable. */
+@media (prefers-reduced-motion: reduce) {
+  .popup,
+  #banner {
+    animation-duration: 0.01s;
+    animation-fill-mode: none;
+  }
+}
