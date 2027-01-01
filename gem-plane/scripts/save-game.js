@@ -13,8 +13,13 @@
   /* Before characters had initials, the game kept one save under this name. */
   const OLD_RECORD_NAME = "save";
 
+  /* Goes up when the islands are built differently, so a game saved on the old
+     islands can be moved over to the new ones. Version 2 made the islands bigger
+     and uneven. */
+  const ISLANDS_VERSION = 2;
+
   /* Picks a new random map: what the islands look like, and which corner each
-     biome is in. */
+     biome is towards. */
   function createRandomMap() {
     return { worldSeed: helpers.randomWhole(1, 1000000), cornerOrder: helpers.shuffled(config.cornerBiomes) };
   }
@@ -28,6 +33,7 @@
       character: null,
 
       ...createRandomMap(),
+      islandsVersion: ISLANDS_VERSION,
       stage: "meet-boss",
       money: 0,
       gemCounts: { small: 0, medium: 0, rare: 0 },
@@ -61,7 +67,7 @@
     if (!oldProgress || !oldProgress.character) return roster;
 
     const { isMuted, ...progressFields } = oldProgress;
-    const progress = Object.assign(createNewProgress(), progressFields, { saveId: 1 });
+    const progress = Object.assign(createNewProgress(), progressFields, { saveId: 1, islandsVersion: 1 });
     progress.isTimed = progress.stage === "meet-boss";
 
     const hasMech = ["destroy", "finished"].includes(progress.stage);
@@ -82,10 +88,25 @@
     return newRoster;
   }
 
+  /*
+   * Fills in anything a save from an older version does not have. A game saved on
+   * the old islands moves to the new ones: the character, gems, money and time
+   * stay, and so does how much of each biome is destroyed. Only the places of
+   * single trees and of the parked mech suit are forgotten.
+   */
+  function bringUpToDate(saved) {
+    const progress = Object.assign(createNewProgress(), saved);
+    if (saved.islandsVersion === ISLANDS_VERSION) return progress;
+
+    progress.islandsVersion = ISLANDS_VERSION;
+    progress.mechSpot = null;
+    for (const damage of Object.values(progress.destruction)) damage.structures = null;
+    return progress;
+  }
+
   /* Lists the saved characters. The one played last comes first. */
   function listCharacters() {
-    // Start from a new quest, so a save from an older version has every field.
-    return readRoster().characters.map((saved) => Object.assign(createNewProgress(), saved));
+    return readRoster().characters.map(bringUpToDate);
   }
 
   /* Saves a character for the first time, with their initials. */

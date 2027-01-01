@@ -132,13 +132,25 @@
       if (areBoostersLit) this.showJetFlames();
     }
 
-    /* Says whether the suit is high up and being steered out over the sea. */
+    /* Says whether the suit is high up and being steered out over open sea. If
+       there is land a little further on, it is only a bay. */
     isHeadingOutToSea() {
       const isHighUp = !this.isOnGround && this.position.y > config.mech.seaCrossingHeight;
       if (!isHighUp || this.pushDirection.lengthSq() === 0) return false;
 
-      const ahead = this.position.clone().addScaledVector(this.pushDirection, config.mech.halfWidth + 1);
-      return !this.world.isLand(Math.floor(ahead.x), Math.floor(ahead.z));
+      // Start looking past the suit's own width. On a slanted coast, a shoulder
+      // can be stopped by the sea while there is still land right in front.
+      for (let distance = config.mech.halfWidth + 3; distance <= config.mech.widestBay; distance += 2) {
+        if (this.isLandAhead(distance)) return false;
+      }
+      return true;
+    }
+
+    /* Says whether there is land this many blocks ahead, the way the suit is
+       being steered. */
+    isLandAhead(distance) {
+      const ahead = this.position.clone().addScaledVector(this.pushDirection, distance);
+      return this.world.isLand(ahead.x, ahead.z);
     }
 
     /* Smashes any blocks the suit is about to walk into. */

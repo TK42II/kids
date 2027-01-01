@@ -107,5 +107,16 @@
     }
   }
 
+  /* Places a camera high over the coast, looking at the middle of the island.
+     The title and the ending use it to circle round. "angle" is how far round
+     the circle the camera is. */
+  function lookAcrossIsland(camera, { middle, averageRadius }, angle) {
+    const distance = averageRadius * 0.95;
+    const height = config.world.groundLevel + averageRadius * 0.4;
+    camera.position.set(middle.x + Math.sin(angle) * distance, height, middle.z + Math.cos(angle) * distance);
+    camera.lookAt(middle.x, config.world.groundLevel + 1, middle.z);
+  }
+
   GemPlane.CameraRig = CameraRig;
+  GemPlane.lookAcrossIsland = lookAcrossIsland;
 })();

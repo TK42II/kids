@@ -16,9 +16,11 @@
   const NO_STRUCTURE = -1;
 
   class VoxelWorld {
-    constructor() {
-      this.width = config.world.width;
-      this.depth = config.world.depth;
+    /* "shape" is the island's outline, made by island-shape.js. */
+    constructor(shape) {
+      this.shape = shape;
+      this.width = shape.width;
+      this.depth = shape.depth;
       this.height = config.world.height;
 
       const cellCount = this.width * this.depth * this.height;
@@ -88,6 +90,13 @@
     /* Says whether there is land at a point, so players stay on the island. */
     isLand(x, z) {
       return this.groundHeightAt(Math.floor(x), Math.floor(z)) > 0;
+    }
+
+    /* Says whether there is land at a point and at the edges of a square round
+       it. "distance" is how far the square reaches each way. */
+    isLandAllRound(x, z, distance) {
+      const steps = [-distance, 0, distance];
+      return steps.every((across) => steps.every((along) => this.isLand(x + across, z + along)));
     }
 
     /* Says whether something moving would bump into this cell. Players cannot
@@ -219,6 +228,35 @@
       }
       structure.isDestroyed = true;
       return removedBlocks;
+    }
+
+    /*
+     * Takes away everything the mech suit destroyed on an earlier visit.
+     * "damage" is the saved record: the percent, and which structures are gone.
+     */
+    removeDestroyedStructures({ percent, structures }) {
+      if (percent < 100 && !structures) {
+        this.removeStructuresUntil(percent);
+        return;
+      }
+      this.structures.forEach((structure, structureNumber) => {
+        const isGone = percent >= 100 || structures.includes(structureNumber);
+        if (isGone) this.removeStructure(structureNumber);
+      });
+    }
+
+    /* Removes structures, smallest first, until this much is destroyed. This is
+       for games saved on the old, smaller islands. Their trees and buildings no
+       longer exist, but the player keeps the percent they had earned. */
+    removeStructuresUntil(percent) {
+      const smallestFirst = this.structures
+        .map((structure, structureNumber) => ({ structureNumber, size: structure.cells.length }))
+        .sort((first, second) => first.size - second.size);
+
+      for (const { structureNumber } of smallestFirst) {
+        if (this.destructionPercent() >= percent) return;
+        this.removeStructure(structureNumber);
+      }
     }
 
     /* Works out how much of everything built or grown here has been destroyed. */

@@ -8,7 +8,12 @@
   const { config, helpers, GlowPoints } = GemPlane;
   const { randomBetween, pickFrom } = helpers;
 
-  const WORLD_MIDDLE = config.world.width / 2;
+  /* How many flowers and tufts to try to plant for each column of the grid. */
+  const PLANTS_PER_COLUMN = 0.1;
+
+  /* How far the shadows reach while playing. They only cover the area near the
+     player, which keeps them sharp. */
+  const SHADOW_REACH_WHEN_PLAYING = 38;
 
   /* How each kind of weather looks. "fall" is how fast it drops (a minus number
      floats upwards) and "sway" is how far it drifts from side to side. */
@@ -109,7 +114,7 @@
     constructor(scene, world, colours) {
       this.world = world;
       this.plants = [];
-      const plantCount = 520;
+      const plantCount = Math.round(world.width * world.depth * PLANTS_PER_COLUMN);
 
       this.mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial(), plantCount * 2);
       this.mesh.receiveShadow = true;
@@ -166,7 +171,8 @@
   }
 
   class Scenery {
-    constructor(scene, world, biomeKey) {
+    /* "shadowReach" is how far from the middle of the view things cast shadows. */
+    constructor(scene, world, biomeKey, shadowReach = SHADOW_REACH_WHEN_PLAYING) {
       const biome = config.biomes[biomeKey];
       this.scene = scene;
       this.secondsPassed = 0;
@@ -176,7 +182,7 @@
       scene.add(this.sky);
 
       this.sea = createSea(biome.sea.colour, biome.sea.glows, 500);
-      this.sea.position.set(WORLD_MIDDLE, config.world.seaLevel, WORLD_MIDDLE);
+      this.sea.position.set(world.shape.middle.x, config.world.seaLevel, world.shape.middle.z);
       scene.add(this.sea);
 
       const isDark = biomeKey === "lava";
@@ -187,15 +193,16 @@
         colour: isDark ? "#4a2c38" : "#ffffff",
         opacity: 0.85,
       });
+      this.clouds.position.set(world.shape.middle.x, 0, world.shape.middle.z);
       scene.add(this.clouds);
 
-      this.addLights(biome);
+      this.addLights(biome, shadowReach);
       this.addWeather(WEATHER[biome.weather]);
       this.plants = new Plants(scene, world, biome.plantColours);
     }
 
     /* Adds the sun, which casts shadows, and a soft light from the whole sky. */
-    addLights(biome) {
+    addLights(biome, shadowReach) {
       this.scene.add(new THREE.HemisphereLight(biome.skylight, "#c4b9b4", 0.86));
 
       this.sun = new THREE.DirectionalLight(biome.sunlight, biome.sunlightStrength);
@@ -204,9 +211,9 @@
       this.sun.shadow.bias = -0.0006;
       this.sun.shadow.normalBias = 0.04;
 
-      // The shadows only cover the area near the player, which keeps them sharp.
-      const reach = 38;
-      Object.assign(this.sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 130 });
+      Object.assign(this.sun.shadow.camera, {
+        left: -shadowReach, right: shadowReach, top: shadowReach, bottom: -shadowReach, near: 1, far: 130,
+      });
       this.scene.add(this.sun, this.sun.target);
     }
 

@@ -15,6 +15,11 @@
   const CAP_STARTS_AT = 0.75;
   const WATER_SURFACE_DROP = 0.18;
 
+  /* Blocks lower than this are never drawn. They are under the sea, and deeper
+     than any hole can be dug, so nobody could ever see them. */
+  const { seaLevel, groundLevel, diggableDepth } = config.world;
+  const LOWEST_VISIBLE_LEVEL = Math.floor(Math.min(seaLevel, groundLevel - diggableDepth));
+
   /* The six sides of a block. "across" and "up" run along the face's edges. */
   const FACES = [
     { normal: [1, 0, 0], across: [0, 0, -1], up: [0, 1, 0], light: 0.92 },
@@ -104,7 +109,7 @@
         corners: [],
       }));
 
-      for (let y = 0; y < this.world.height; y += 1) {
+      for (let y = LOWEST_VISIBLE_LEVEL; y < this.world.height; y += 1) {
         for (let z = firstZ; z < firstZ + this.chunkSize; z += 1) {
           for (let x = firstX; x < firstX + this.chunkSize; x += 1) {
             const blockNumber = this.world.blockAt(x, y, z);
@@ -234,7 +239,11 @@
       if (oldMesh) {
         this.group.remove(oldMesh);
         oldMesh.geometry.dispose();
+        this.chunks.delete(chunkName);
       }
+
+      // A chunk of open sea has nothing in it to draw.
+      if (geometry.index.count === 0) return;
 
       const mesh = new THREE.Mesh(geometry, blocks.getSurfaceMaterials());
       mesh.castShadow = true;

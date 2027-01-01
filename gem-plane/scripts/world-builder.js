@@ -5,41 +5,50 @@
 (function () {
   "use strict";
 
-  const { config, helpers, blocks, VoxelWorld, structureRecipes } = GemPlane;
+  const { config, helpers, blocks, VoxelWorld, createIslandShape, structureRecipes } = GemPlane;
   const { blockNumbers } = blocks;
   const { groundLevel } = config.world;
 
-  const MIDDLE = config.world.width / 2;
-
-  /* Where the important places are. The diamond plane has more of them. */
+  /* Where the important places are, counted in blocks from the middle of the
+     island. The diamond plane has more of them. */
   const DIAMOND_PLACES = {
-    start: { x: MIDDLE + 0.5, z: MIDDLE + 10.5 },
-    boss: { x: MIDDLE + 0.5, z: MIDDLE + 3.5 },
-    office: { x: MIDDLE, z: MIDDLE - 4 },
-    plane: { x: MIDDLE + 14.5, z: MIDDLE + 6.5 },
-    factory: { x: MIDDLE - 15, z: MIDDLE },
+    start: { across: 0.5, along: 10.5 },
+    boss: { across: 0.5, along: 3.5 },
+    office: { across: 0, along: -4 },
+    plane: { across: 14.5, along: 6.5 },
+    factory: { across: -15, along: 0 },
   };
   const CORNER_PLACES = {
-    start: { x: MIDDLE + 0.5, z: MIDDLE + 6.5 },
-    plane: { x: MIDDLE + 0.5, z: MIDDLE + 0.5 },
+    start: { across: 0.5, along: 6.5 },
+    plane: { across: 0.5, along: 0.5 },
   };
 
   const PAD_RADIUS = 4;
+
+  /* How many blocks wide the flat beach is. */
+  const BEACH_WIDTH = 2.5;
+
+  /* How many random spots to try for each tree or building. */
+  const MOST_TRIES = 400;
 
   /* Turns a biome's name into a number, so each biome gets its own layout. */
   function seedForBiome(worldSeed, biomeKey) {
     return worldSeed + Object.keys(config.biomes).indexOf(biomeKey) * 7919;
   }
 
-  /*
-   * Says how far out a column is: under 1 is on the island. Raising to a high
-   * power gives a square with rounded corners, and the noise roughens the coast.
-   */
-  function distanceFromMiddle(x, z, seed) {
-    const across = Math.abs((x + 0.5 - MIDDLE) / (MIDDLE - 1));
-    const along = Math.abs((z + 0.5 - MIDDLE) / (MIDDLE - 1));
-    const roughness = helpers.rollingNoise(x / 6, z / 6, seed + 5) * 0.12;
-    return Math.pow(Math.pow(across, 4) + Math.pow(along, 4), 1 / 4) + roughness;
+  /* Works out where an island's important places are in its grid. */
+  function findPlaces(biomeKey, middle) {
+    const offsets = biomeKey === "diamond" ? DIAMOND_PLACES : CORNER_PLACES;
+    const places = {};
+    for (const [placeName, { across, along }] of Object.entries(offsets)) {
+      places[placeName] = { x: middle.x + across, z: middle.z + along };
+    }
+    return places;
+  }
+
+  /* Turns a number from a biome's settings into how many this island needs. */
+  function countForIsland(count, biome) {
+    return Math.round((count * biome.landArea) / config.landPerStructureList);
   }
 
   /* Lists the flat areas: around the start, boss, factory and landing pad. */
@@ -55,7 +64,7 @@
   }
 
   /* Decides how high the ground is at one column. */
-  function chooseGroundHeight(x, z, biome, seed, flatAreas) {
+  function chooseGroundHeight(x, z, distanceInland, biome, seed, flatAreas) {
     const bigHills = helpers.rollingNoise(x / 14, z / 14, seed);
     const smallBumps = helpers.rollingNoise(x / 6, z / 6, seed + 1);
     let extraHeight = (bigHills * 0.78 + smallBumps * 0.22) * biome.hilliness;
@@ -67,8 +76,7 @@
     }
 
     // Slope down to a beach at the coast.
-    const coast = distanceFromMiddle(x, z, seed);
-    if (coast > 0.93) extraHeight = Math.min(extraHeight, 0);
+    if (distanceInland < BEACH_WIDTH) extraHeight = Math.min(extraHeight, 0);
     return groundLevel + Math.round(extraHeight);
   }
 
@@ -76,9 +84,10 @@
   function buildGround(world, biome, seed, flatAreas) {
     for (let x = 0; x < world.width; x += 1) {
       for (let z = 0; z < world.depth; z += 1) {
-        if (distanceFromMiddle(x, z, seed) > 1) continue;
+        const distanceInland = world.shape.distanceInland(x, z);
+        if (distanceInland < 0) continue;
 
-        const height = chooseGroundHeight(x, z, biome, seed, flatAreas);
+        const height = chooseGroundHeight(x, z, distanceInland, biome, seed, flatAreas);
         const isPatch = helpers.rollingNoise(x / 5, z / 5, seed + 2) > 0.74;
         world.groundHeights[world.columnIndex(x, z)] = height;
 
@@ -95,9 +104,7 @@
 
   /* Checks that a spot is on land and clear of everything placed so far. */
   function isSpotFree(world, spot, radius, takenAreas) {
-    const edges = [[-radius, -radius], [radius, -radius], [-radius, radius], [radius, radius]];
-    const isOnLand = edges.every(([across, along]) => world.isLand(spot.x + across, spot.z + along));
-    if (!isOnLand) return false;
+    if (!world.isLandAllRound(spot.x, spot.z, radius)) return false;
 
     return takenAreas.every(
       (area) => Math.hypot(area.x - spot.x, area.z - spot.z) > area.radius + radius
@@ -106,7 +113,7 @@
 
   /* Tries random spots until one is free. Gives null if it runs out of tries. */
   function findFreeSpot(world, radius, takenAreas, random) {
-    for (let attempt = 0; attempt < 160; attempt += 1) {
+    for (let attempt = 0; attempt < MOST_TRIES; attempt += 1) {
       const spot = {
         x: helpers.randomWhole(5, world.width - 6, random),
         z: helpers.randomWhole(5, world.depth - 6, random),
@@ -219,7 +226,8 @@
 
     for (const name of names) {
       const radius = structureRecipes[name].room;
-      for (let count = 0; count < biome.structures[name]; count += 1) {
+      const structureCount = countForIsland(biome.structures[name], biome);
+      for (let count = 0; count < structureCount; count += 1) {
         const spot = findFreeSpot(world, radius, takenAreas, random);
         if (!spot) continue;
         addStructure(world, name, spot, random);
@@ -238,9 +246,10 @@
     const biome = config.biomes[biomeKey];
     const seed = seedForBiome(worldSeed, biomeKey);
     const random = helpers.createSeededRandom(seed);
-    const places = biomeKey === "diamond" ? DIAMOND_PLACES : CORNER_PLACES;
+    const shape = createIslandShape(biome.landArea, seed + 5);
+    const places = findPlaces(biomeKey, shape.middle);
     const flatAreas = findFlatAreas(places);
-    const world = new VoxelWorld();
+    const world = new VoxelWorld(shape);
     world.places = places;
 
     buildGround(world, biome, seed, flatAreas);
@@ -257,7 +266,8 @@
       markFactorySite(world, places.factory);
     }
 
-    for (let count = 0; count < biome.ponds; count += 1) {
+    const pondCount = countForIsland(biome.ponds, biome);
+    for (let count = 0; count < pondCount; count += 1) {
       const radius = helpers.randomWhole(2, 4, random);
       const spot = findFreeSpot(world, radius, takenAreas, random);
       if (!spot) continue;

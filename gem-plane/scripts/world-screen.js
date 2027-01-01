@@ -8,6 +8,7 @@
   const {
     config, helpers, story, sound, gemModels, worldBuilder, boxMaker,
     WorldMesh, Scenery, Effects, Demolition, Bombs, Finds, CameraRig, Player, Jet, Mech, movement,
+    lookAcrossIsland,
   } = GemPlane;
 
   /* The keys listed in the corner. They depend on what the player is in. */
@@ -73,7 +74,7 @@
 
       this.worldMesh = new WorldMesh(this.world);
       this.scene.add(this.worldMesh.group);
-      this.scenery = new Scenery(this.scene, this.world, biomeKey);
+      this.scenery = new Scenery(this.scene, this.world, biomeKey, isTitleView ? this.world.shape.averageRadius * 1.5 : undefined);
       this.effects = new Effects(this.scene, this.world);
       this.demolition = new Demolition(this.world, this.effects);
       this.cameraRig = new CameraRig(this.camera, this.world);
@@ -93,11 +94,7 @@
       const damage = this.progress.destruction[this.biomeKey];
       if (!damage) return;
       this.isFlat = damage.percent >= 100;
-
-      this.world.structures.forEach((structure, structureNumber) => {
-        const isGone = damage.percent >= 100 || damage.structures.includes(structureNumber);
-        if (isGone) this.world.removeStructure(structureNumber);
-      });
+      this.world.removeDestroyedStructures(damage);
     }
 
     /* Finds the point on the ground at one of the world's named places. */
@@ -673,7 +670,8 @@
       if (this.isTitleView) this.updateTitleView();
       else this.updatePlaying(seconds);
 
-      const middle = this.isTitleView ? new THREE.Vector3(config.world.width / 2, 9, config.world.depth / 2) : this.hero.position;
+      const { x, z } = this.world.shape.middle;
+      const middle = this.isTitleView ? new THREE.Vector3(x, config.world.groundLevel + 1, z) : this.hero.position;
       this.scenery.update(seconds, middle);
       this.effects.update(seconds);
       this.worldMesh.update();
@@ -682,10 +680,7 @@
 
     /* Circles slowly round the island, behind the title. */
     updateTitleView() {
-      const middle = config.world.width / 2;
-      const angle = this.secondsPassed * 0.06 + 0.5;
-      this.camera.position.set(middle + Math.sin(angle) * 33, 21, middle + Math.cos(angle) * 33);
-      this.camera.lookAt(middle, 9, middle);
+      lookAcrossIsland(this.camera, this.world.shape, this.secondsPassed * 0.06 + 0.5);
     }
 
     /* Moves everything to do with the player: walking, aiming, bombs and

@@ -34,8 +34,8 @@ GemPlane.config = {
 
   /* Where the rare gem hides, and how close a bomb must land to turn it up. */
   rareGem: {
-    closestToStart: 20,
-    distanceFromEdge: 7,
+    closestToStart: 28,
+    distanceFromCoast: 6,
     bombMustLandWithin: 3.6,
   },
 
@@ -43,9 +43,9 @@ GemPlane.config = {
      many blocks of the rare gem. "fill" is how full the meter looks. */
   warmthLevels: [
     { within: 7, label: "BURNING HOT!", colour: "#ff4d2e", fill: 100 },
-    { within: 13, label: "Hot", colour: "#ff8a1f", fill: 78 },
-    { within: 21, label: "Warm", colour: "#ffc629", fill: 56 },
-    { within: 32, label: "Cold", colour: "#6cc6f0", fill: 34 },
+    { within: 15, label: "Hot", colour: "#ff8a1f", fill: 78 },
+    { within: 27, label: "Warm", colour: "#ffc629", fill: 56 },
+    { within: 44, label: "Cold", colour: "#6cc6f0", fill: 34 },
     { within: 999, label: "Freezing", colour: "#a9b8ff", fill: 14 },
   ],
 
@@ -88,7 +88,11 @@ GemPlane.config = {
     // Flying past the shore above this height also leaves for the map.
     seaCrossingHeight: 15,
 
-    // The big shoulder rocket. A whole island is about 64 blocks across.
+    // A gap in the coast up to this wide is a bay, and flying at it does not
+    // leave for the map.
+    widestBay: 16,
+
+    // The big shoulder rocket. A whole island is about 100 blocks across.
     rocket: {
       rechargeSeconds: 8,
       blastRadius: 12,
@@ -118,8 +122,6 @@ GemPlane.config = {
   },
 
   world: {
-    width: 72,
-    depth: 72,
     height: 32,
     groundLevel: 8,
 
@@ -151,12 +153,18 @@ GemPlane.config = {
   sound: { musicVolume: 0.3, effectsVolume: 0.7 },
 
   /*
-   * The five biomes. "structures" lists what is scattered around and how many.
-   * The names match the functions in structures.js.
+   * The five biomes. "landArea" is the size of the island: how many blocks of
+   * ground it has. Its outline is different in every new game.
+   *
+   * "structures" lists what is scattered around, and how many there are for
+   * every 4,000 blocks of ground. "ponds" counts the same way. A bigger island
+   * gets more of everything, so it never looks empty. The names match the
+   * functions in structures.js.
    */
   biomes: {
     diamond: {
       name: "Diamond Plane",
+      landArea: 8100,
       gemName: "diamond",
       gemPlural: "diamonds",
       gemColours: { small: "#c9f3f7", medium: "#6fdcf0", rare: "#35e6ff" },
@@ -183,6 +191,7 @@ GemPlane.config = {
     },
     snow: {
       name: "Snow Plane",
+      landArea: 7300,
       gemName: "sapphire",
       gemPlural: "sapphires",
       gemColours: { small: "#a9bfff", medium: "#4f7bf5", rare: "#1f4bff" },
@@ -209,6 +218,7 @@ GemPlane.config = {
     },
     lava: {
       name: "Lava Plane",
+      landArea: 6900,
       gemName: "ruby",
       gemPlural: "rubies",
       gemColours: { small: "#ff9fae", medium: "#f0395a", rare: "#ff0f3c" },
@@ -235,6 +245,7 @@ GemPlane.config = {
     },
     grass: {
       name: "Grass Plane",
+      landArea: 9700,
       gemName: "emerald",
       gemPlural: "emeralds",
       gemColours: { small: "#a8f0bd", medium: "#2fc765", rare: "#00e060" },
@@ -261,6 +272,7 @@ GemPlane.config = {
     },
     desert: {
       name: "Desert Plane",
+      landArea: 8900,
       gemName: "yellow gem",
       gemPlural: "yellow gems",
       gemColours: { small: "#fff0a3", medium: "#ffcf26", rare: "#ffb300" },
@@ -287,7 +299,10 @@ GemPlane.config = {
     },
   },
 
-  /* The biomes that sit in the corners of the map. */
+  /* How much ground the numbers in "structures" and "ponds" are for. */
+  landPerStructureList: 4000,
+
+  /* The biomes that sit towards the corners of the map. */
   cornerBiomes: ["snow", "lava", "grass", "desert"],
 
   /* The colour families in the clothing and hair pickers. Each one is opened

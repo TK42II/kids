@@ -45,14 +45,15 @@
      */
     chooseRareSpot() {
       const { start } = this.world.places;
-      const { closestToStart, distanceFromEdge } = config.rareGem;
+      const { closestToStart, distanceFromCoast } = config.rareGem;
       const reachableColumns = this.world.findReachableColumns();
 
       for (let attempt = 0; attempt < 5000; attempt += 1) {
-        const x = helpers.randomWhole(distanceFromEdge, this.world.width - distanceFromEdge);
-        const z = helpers.randomWhole(distanceFromEdge, this.world.depth - distanceFromEdge);
+        const x = helpers.randomWhole(0, this.world.width - 1);
+        const z = helpers.randomWhole(0, this.world.depth - 1);
 
-        const isFarEnough = Math.hypot(x - start.x, z - start.z) >= closestToStart;
+        const isFarFromStart = Math.hypot(x - start.x, z - start.z) >= closestToStart;
+        const isFarEnough = isFarFromStart && this.world.isLandAllRound(x, z, distanceFromCoast);
         const isProtected = this.world.protectedColumns[this.world.columnIndex(x, z)];
         if (isFarEnough && !isProtected && this.isGoodLandingSpot(x, z, reachableColumns)) return { x: x + 0.5, z: z + 0.5 };
       }
@@ -73,12 +74,16 @@
     turnUp(explosionPoint) {
       const { fewest, most } = config.findsPerBomb;
       const findCount = helpers.randomWhole(fewest, most);
-      for (let count = 0; count < findCount; count += 1) this.launch(rollForFind(), explosionPoint);
+
+      // Searching the whole island is slow work, so do it once for each bomb.
+      const reachableColumns = this.world.findReachableColumns();
+      const launchFind = (kind) => this.launch(kind, explosionPoint, this.chooseLandingSpot(explosionPoint, reachableColumns));
+      for (let count = 0; count < findCount; count += 1) launchFind(rollForFind());
 
       const distanceToRare = this.distanceToRare(explosionPoint);
       const foundRare = distanceToRare !== null && distanceToRare <= config.rareGem.bombMustLandWithin;
       if (foundRare) {
-        this.launch("rare", explosionPoint);
+        launchFind("rare");
         this.rareSpot = null;
         sound.play("rareAppears");
       }
@@ -91,9 +96,7 @@
     }
 
     /* Picks a clear place near the explosion for a find to come down. */
-    chooseLandingSpot(explosionPoint) {
-      const reachableColumns = this.world.findReachableColumns();
-
+    chooseLandingSpot(explosionPoint, reachableColumns) {
       for (let attempt = 0; attempt < 60; attempt += 1) {
         // Look a little further away after each miss.
         const reach = helpers.randomBetween(1, 3.2) + attempt * 0.12;
@@ -105,10 +108,9 @@
       return { x: this.world.places.start.x, z: this.world.places.start.z };
     }
 
-    /* Throws one find up in an arc that ends at a clear landing spot. */
-    launch(kind, explosionPoint) {
+    /* Throws one find up in an arc that ends at its landing spot. */
+    launch(kind, explosionPoint, landing) {
       const object = gemModels.createFind(kind, this.biomeKey);
-      const landing = this.chooseLandingSpot(explosionPoint);
       object.position.copy(explosionPoint);
       this.scene.add(object);
 

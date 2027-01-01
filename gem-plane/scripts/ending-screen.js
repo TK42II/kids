@@ -7,11 +7,10 @@
   "use strict";
 
   const {
-    config, helpers, story, sound, worldBuilder, WorldMesh, Scenery, Effects,
+    config, helpers, story, sound, worldBuilder, WorldMesh, Scenery, Effects, lookAcrossIsland,
   } = GemPlane;
 
   const REBUILD_SECONDS = 7;
-  const MIDDLE = config.world.width / 2;
 
   /* High blocks wait a little longer, so everything grows from the ground up. */
   const WAIT_PER_LEVEL = 2.5;
@@ -39,7 +38,8 @@
     buildNewMap() {
       const { worldSeed } = this.game.progress.nextMap;
       this.world = worldBuilder.buildWorld("diamond", { worldSeed, hasFactory: false, isMechTime: false });
-      this.scenery = new Scenery(this.scene, this.world, "diamond");
+      this.radius = this.world.shape.averageRadius;
+      this.scenery = new Scenery(this.scene, this.world, "diamond", this.radius * 1.5);
       this.scenery.plants.mesh.visible = false;
       this.takeMapApart();
 
@@ -54,16 +54,24 @@
       GemPlane.music.setMood("diamond", false);
     }
 
+    /* Gives the point this many blocks above the ground in the middle of the
+       island. Everything in the ending happens round it. */
+    pointAboveMiddle(height) {
+      const { x, z } = this.world.shape.middle;
+      return new THREE.Vector3(x, config.world.groundLevel + height, z);
+    }
+
     /* Lifts off every block above the ground, and lists them in the order they
        will come back: from the middle outwards, and from the ground up. */
     takeMapApart() {
       const { world } = this;
+      const { middle } = world.shape;
       for (let x = 0; x < world.width; x += 1) {
         for (let z = 0; z < world.depth; z += 1) {
           for (let y = config.world.groundLevel + 1; y < world.height; y += 1) {
             const blockNumber = world.blockAt(x, y, z);
             if (blockNumber === 0) continue;
-            const wait = Math.hypot(x - MIDDLE, z - MIDDLE) + y * WAIT_PER_LEVEL;
+            const wait = Math.hypot(x - middle.x, z - middle.z) + y * WAIT_PER_LEVEL;
             this.blocksToPlace.push({ x, y, z, blockNumber, wait });
           }
         }
@@ -82,7 +90,7 @@
     /* Sets off the big bang that starts the rebuilding. */
     startRebuilding() {
       this.isRebuilding = true;
-      this.effects.explodeHugely(new THREE.Vector3(MIDDLE, config.world.groundLevel + 1, MIDDLE), 22);
+      this.effects.explodeHugely(this.pointAboveMiddle(1), this.radius * 0.6);
       this.effects.confetti(this.boss.object.position, 120);
       sound.play("hugeExplosion");
       sound.play("powerUp");
@@ -107,7 +115,7 @@
     finishRebuilding() {
       this.isRebuilding = false;
       this.scenery.plants.mesh.visible = true;
-      this.effects.confetti(new THREE.Vector3(MIDDLE, config.world.groundLevel + 6, MIDDLE), 150);
+      this.effects.confetti(this.pointAboveMiddle(6), 150);
       sound.play("collectRare");
       this.game.offerToPlayAgain();
     }
@@ -124,9 +132,8 @@
       this.rebuild(seconds);
 
       const angle = this.secondsPassed * 0.09 + 0.25;
-      this.camera.position.set(MIDDLE + Math.sin(angle) * 34, 23, MIDDLE + Math.cos(angle) * 34);
+      lookAcrossIsland(this.camera, this.world.shape, angle);
       this.camera.position.y += helpers.randomBetween(-1, 1) * this.effects.shake;
-      this.camera.lookAt(MIDDLE, 9, MIDDLE);
 
       this.boss.update(seconds);
       const hop = this.isRebuilding ? Math.abs(Math.sin(this.secondsPassed * 7)) * 0.8 : 0;
@@ -134,7 +141,7 @@
       this.boss.object.rotation.y = angle + Math.PI;
 
       this.setOffFireworks(seconds);
-      this.scenery.update(seconds, new THREE.Vector3(MIDDLE, 9, MIDDLE));
+      this.scenery.update(seconds, this.pointAboveMiddle(1));
       this.effects.update(seconds);
       this.worldMesh.update(8);
     }
@@ -145,9 +152,11 @@
       if (this.secondsUntilFirework > 0) return;
       this.secondsUntilFirework = helpers.randomBetween(0.8, 1.6);
 
-      const across = helpers.randomBetween(-20, 20);
-      const along = helpers.randomBetween(-20, 20);
-      this.effects.firework(new THREE.Vector3(MIDDLE + across, helpers.randomBetween(22, 30), MIDDLE + along));
+      const spread = this.radius * 0.55;
+      const place = this.pointAboveMiddle(helpers.randomBetween(14, 22));
+      place.x += helpers.randomBetween(-spread, spread);
+      place.z += helpers.randomBetween(-spread, spread);
+      this.effects.firework(place);
       sound.play("firework");
     }
 

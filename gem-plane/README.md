@@ -11,7 +11,7 @@ installed, and it works without the internet.
 2. Throw bombs. Most things you turn up are rocks, some are gems.
 3. After each bang, look at the warm-o-meter. Hotter means the rare gem is closer.
 4. Take the rare diamond to your boss to get a jet.
-5. Fly to the four corners of the map and find each rare gem.
+5. Fly to the other four islands and find each rare gem. Arrows show the way.
 6. Fly home, build the factory, and craft the mech suit.
 7. Flatten everything! Then see your time on the leaderboard.
 8. The boss builds a new map. Play again on it, or go to the menu.
@@ -54,6 +54,7 @@ Nearly every number is in `scripts/config.js`. Change it, save, and reload the p
 | Blasters, boosters and the big rocket | `mech` |
 | When a biome counts as 100% destroyed | `destruction` |
 | Biome colours, trees, buildings and music | `biomes` |
+| How big a biome is | `landArea`, inside `biomes` |
 | Keys | `controls` |
 
 Other places to look:
@@ -61,6 +62,9 @@ Other places to look:
 | To change | File |
 | --- | --- |
 | What the boss says | `scripts/story.js` |
+| How uneven the islands are | `scripts/island-shape.js` |
+| How far apart the islands are on the map | `scripts/map-layout.js` |
+| How much of the map you can see at once | `VIEW` in `scripts/map-screen.js` |
 | The jet, the mech suit and the rocket models | `scripts/vehicle-models.js` |
 | The boss rebuilding the map at the end | `scripts/ending-screen.js` |
 | The leaderboard | `scripts/leaderboard.js` |

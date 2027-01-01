@@ -5,7 +5,7 @@
  *   meet-boss       talk to the boss for the first time
  *   find-gem        bomb the diamond plane to find the rare diamond
  *   return-diamond  take it back to the boss
- *   collect-gems    fly to the four corners and find the other rare gems
+ *   collect-gems    fly to the other four islands and find the other rare gems
  *   return-home     fly back to the diamond plane with all five
  *   build-factory   build the factory on the marked site
  *   craft-mech      go inside and make the mech suit

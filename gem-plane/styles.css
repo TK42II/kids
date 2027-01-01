@@ -766,6 +766,17 @@ button[aria-pressed="true"]:not(.swatch):not(#mute-button) {
   font-size: 0.85rem;
 }
 
+/* Points to an island that is out of view. */
+.map-label-arrow {
+  color: var(--yellow);
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.map-label-arrow[hidden] {
+  display: none;
+}
+
 .map-label.is-near {
   outline: 3px solid var(--yellow);
 }

@@ -38,16 +38,34 @@ Each of these looks clearly different from the others.
 
 The map is seen from the top down. You fly from one biome to another, in the jet
 or in the mech suit.
-The diamond biome is in the centre, with the boss. The other four sit in the
-corners, in a random arrangement.
+The diamond biome is in the centre, with the boss. The other four sit around it,
+one towards each corner, in a random arrangement.
 
-| Biome | Gem | Look |
-| --- | --- | --- |
-| Diamond (start) | Diamonds | Home base and boss |
-| Snow | Sapphires | Snow and ice |
-| Lava | Rubies | Lava and dark rock |
-| Grass | Emeralds | Greenery and trees |
-| Desert | Yellow gems | Sand |
+| Biome | Gem | Look | Size, compared with the first version |
+| --- | --- | --- | --- |
+| Diamond (start) | Diamonds | Home base and boss | 2 times |
+| Snow | Sapphires | Snow and ice | 1.8 times |
+| Lava | Rubies | Lava and dark rock | 1.7 times |
+| Grass | Emeralds | Greenery and trees | 2.4 times |
+| Desert | Yellow gems | Sand | 2.2 times |
+
+### Island shapes and the map (changed 1 January 2027)
+
+The islands used to be squares of the same size, in a neat pattern. Now:
+
+- Each island is about twice as big. Size means the amount of ground to walk on.
+  The five together have twice the ground they had before.
+- Each island has an uneven outline with bulges and bays. Every new map has new
+  outlines, but a biome always keeps its size.
+- Bigger islands have more trees, buildings and ponds, so they are just as full.
+- On the map the islands are farther apart and unevenly spread. The map is now
+  bigger than the screen, so the view follows the jet or the mech suit. The name
+  tag of an island that is out of view waits at the edge of the screen, with an
+  arrow pointing to it.
+- There is still exactly one rare gem in each biome, and every value is the same.
+  The warm-o-meter reaches a little further, to suit the bigger islands.
+- Flying the mech suit at a narrow bay does not leave for the map. Flying out over
+  open sea still does.
 
 ## Character creator
 
@@ -123,4 +141,7 @@ Change any of these.
 - "The guy" who rebuilds everything is the boss.
 - A game saved before the timer existed is kept, but that quest cannot go on the
   leaderboard, because nobody knows how long it took.
+- A game saved before the islands grew moves to the new islands. The character,
+  gems, money, time and the percent destroyed stay. The shape of the islands
+  changes, and a parked mech suit is back on the landing pad.
 - Both vehicles can be used in the finale. The jet waits where it was last parked.
