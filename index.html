@@ -4,19 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Our Games</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; padding: 0 1rem; }
-    a { font-size: 1.25rem; }
-  </style>
+  <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
-  <main>
+  <header>
     <h1>Our Games</h1>
+  </header>
 
-    <!-- To add a game: put its folder next to this file, then copy one list line below. -->
-    <ul>
-      <li>The Gem Plane (coming soon)</li>
-    </ul>
+  <!-- To add a game: copy one whole <article> card into the right section,
+       then change the picture, the name and the link. -->
+  <main>
+    <section aria-labelledby="isa-heading">
+      <h2 id="isa-heading">Isa's Games</h2>
+      <div class="card-grid">
+
+        <article class="game-card">
+          <img src="images/gem-plane.jpg" width="800" height="450"
+               alt="A blocky character in a glowing purple shirt facing the boss outside a blue-roofed house">
+          <div class="card-body">
+            <h3>The Gem Plane</h3>
+            <!-- When the game is uploaded, replace this line with:
+                 <a class="play-button" href="gem-plane/index.html">▶ Play</a> -->
+            <span class="play-button not-ready">▶ Play (coming soon)</span>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section aria-labelledby="sophia-heading">
+      <h2 id="sophia-heading">Sophia's Games</h2>
+      <div class="card-grid">
+
+        <p class="empty-card">Your first game goes here.</p>
+
+      </div>
+    </section>
   </main>
 </body>
 </html>

@@ -1,0 +1,83 @@
+/* Colours used in more than one place. */
+:root {
+  --page-colour: #101a33;
+  --card-colour: #1c2a4d;
+  --text-colour: #ffffff;
+  --play-colour: #ffd23f;
+}
+
+body {
+  margin: 0;
+  padding: 2rem 1rem;
+  background: var(--page-colour);
+  color: var(--text-colour);
+  font-family: system-ui, sans-serif;
+}
+
+header,
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+section {
+  margin-top: 2.5rem;
+}
+
+/* As many cards side by side as the screen has room for. */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1.5rem;
+}
+
+.game-card {
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--card-colour);
+}
+
+.game-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.card-body {
+  padding: 1rem;
+}
+
+.card-body h3 {
+  margin: 0 0 1rem;
+}
+
+.play-button {
+  display: block;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--play-colour);
+  color: var(--page-colour);
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+}
+
+.play-button:hover,
+.play-button:focus-visible {
+  outline: 3px solid var(--text-colour);
+}
+
+/* A game that is not uploaded yet looks switched off. */
+.play-button.not-ready {
+  background: #5a6583;
+  color: var(--text-colour);
+  outline: none;
+}
+
+.empty-card {
+  margin: 0;
+  padding: 3rem 1rem;
+  border: 2px dashed #5a6583;
+  border-radius: 1rem;
+  text-align: center;
+}
